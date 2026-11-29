@@ -12,31 +12,13 @@ set -o errtrace
 shopt -s inherit_errexit
 shopt -s shift_verbose
 
-## Get the kernel command-line arguments
-cmdline="$(cat -- /proc/cmdline)"
-
-if [ "${cmdline}" = "" ]; then
-   printf "%s\n" "$0: ERROR: /proc/cmdline is empty!" >&2
-   exit 1
-fi
-
-boot_image_full="$(printf "%s\n" "${cmdline}" | grep -o 'BOOT_IMAGE=\S*')" || true
-## example boot_image_full:
-## BOOT_IMAGE=/vmlinuz-5.10.0-20-amd64
-## BOOT_IMAGE=/boot/vmlinuz-5.10.0-20-amd64
-
-if [ "${boot_image_full}" = "" ]; then
-   printf "%s\n" "$0: ERROR: /proc/cmdline does not contain BOOT_IMAGE!"  >&2
-   exit 1
-fi
-
-boot_image=$(printf "%s\n" "${boot_image_full}" | cut -d '=' -f 2)
+boot_image="$(get-kernel-param 'BOOT_IMAGE')"
 ## example boot_image:
 ## /vmlinuz-5.10.0-20-amd64
 ## /boot/vmlinuz-5.10.0-20-amd64
 
-if [ "${boot_image}" = "" ]; then
-   printf "%s\n" "$0: ERROR: boot_image detection failed (is empty)!"
+if [[ "${boot_image}" = GKP_* ]]; then
+   printf "%s\n" "$0: ERROR: kernel command line does not specify the booted kernel!" >&2
    exit 1
 fi
 
