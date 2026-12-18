@@ -86,8 +86,6 @@ def get_kernel_param(
         if kernel_param == param_name:
             out_val = True
         elif kernel_param.startswith(f"{param_name}="):
-            bit_list: list[str] = kernel_param.split("=", maxsplit=1)
-            assert len(bit_list) == 2
-            out_val = bit_list[1]
+            out_val = kernel_param[len(param_name) + 1 :]
 
     return out_val

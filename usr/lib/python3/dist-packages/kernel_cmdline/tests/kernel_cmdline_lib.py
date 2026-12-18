@@ -37,6 +37,7 @@ class TestKernelCmdline(unittest.TestCase):
             "dupval=newval",
             "dupempty=",
             "dupstandalone",
+            "dualequal=ABC=DEF",
         ]
         self.alt_expect_param_list: list[str] = [
             "alt_standalone",
@@ -234,6 +235,18 @@ class TestKernelCmdline(unittest.TestCase):
             kernel_cmdline_lib.get_kernel_param(
                 "dupval=newval", cmdline_path_list
             )
+        )
+        self.assertEqual(
+            kernel_cmdline_lib.get_kernel_param(
+                "dualequal", cmdline_path_list
+            ),
+            "ABC=DEF",
+        )
+        self.assertEqual(
+            kernel_cmdline_lib.get_kernel_param(
+                "dualequal=ABC", cmdline_path_list
+            ),
+            "DEF",
         )
         self.assertFalse(
             kernel_cmdline_lib.get_kernel_param("missing", cmdline_path_list)
